@@ -12,13 +12,45 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await post.render();
+
+const prettyDate = new Date(post.data.date).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 ---
-<BaseLayout title={`${post.data.title} - Odiuko Educational Services`}>
-  <div class="wrap">
+<BaseLayout title={`${post.data.title} - Odiuko Educational Services`} description={post.data.description}>
+  <div class="wrap post">
     <h1>{post.data.title}</h1>
-    <p class="muted">By {post.data.author} · {post.data.date}</p>
+    <p class="muted">By {post.data.author} · {prettyDate}</p>
     <div class="paper">
       <Content />
     </div>
   </div>
 </BaseLayout>
+
+<style is:global>
+  /* Narrow, centred reading column */
+  .wrap.post{max-width:800px}
+  .post h1{font-size:clamp(2rem,6vw,3rem);line-height:1.15}
+
+  /* The card */
+  .post .paper{padding:1.8rem 1.6rem}
+  @media (min-width:700px){.post .paper{padding:2.4rem 2.6rem}}
+
+  /* Let text fill the card (overrides the global 60ch cap) */
+  .post .paper p{max-width:none}
+
+  /* Headings inside the article */
+  .post .paper h2{font-size:1.5rem;line-height:1.25;margin:2rem 0 .6rem}
+  .post .paper h2:first-child{margin-top:0}
+
+  /* Lists */
+  .post .paper ul,.post .paper ol{padding-left:1.4rem;margin:0 0 1.2em}
+  .post .paper li{margin-bottom:.4rem}
+
+  /* Links in the article */
+  .post .paper a{color:var(--brown);font-weight:700}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .post .paper a{color:var(--yellow)}}
+</style>
